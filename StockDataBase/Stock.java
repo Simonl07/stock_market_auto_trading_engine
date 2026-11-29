@@ -37,7 +37,7 @@ public class Stock implements Comparable<Stock>
 
 	public Stock(String alias, String name, String earningDate, String range52, String EPS_text, Path csvPath) throws IOException
 	{
-		if (!alias.equals("") && !name.equals("") && !earningDate.equals("") && !EPS_text.equals("") && !range52.equals("") && csvPath != null)
+		if (alias != null && !alias.equals("") && name != null && !name.equals("") && earningDate != null && !earningDate.equals("") && EPS_text != null && !EPS_text.equals("") && range52 != null && !range52.equals("") && csvPath != null)
 		{
 			// long start = System.currentTimeMillis();
 			isValid = true;
@@ -56,7 +56,7 @@ public class Stock implements Comparable<Stock>
 		} else
 		{
 			isValid = false;
-			if (name.length() > 100)
+			if (name != null && name.length() > 100)
 			{
 				NAME = "BAD NAME";
 			} else
@@ -64,15 +64,15 @@ public class Stock implements Comparable<Stock>
 				NAME = name;
 			}
 			ALIAS = alias;
-			if (earningDate.equals(""))
+			if (earningDate == null || earningDate.equals(""))
 			{
 				FAILS += "ED,";
 			}
-			if (EPS_text.equals(""))
+			if (EPS_text == null || EPS_text.equals(""))
 			{
 				FAILS += "EPS,";
 			}
-			if (range52.equals(""))
+			if (range52 == null || range52.equals(""))
 			{
 				FAILS += "RANGE,";
 			}
@@ -119,7 +119,7 @@ public class Stock implements Comparable<Stock>
 		boolean complete = true;
 		for (String s: split)
 		{
-			if (s.equals("N/A") || s.isEmpty() || s == null)
+			if (s == null || s.isEmpty() || s.equals("N/A"))
 			{
 				doubles.add(null);
 				complete = false;
@@ -136,18 +136,21 @@ public class Stock implements Comparable<Stock>
 	{
 		if (dailyPriceCSV != null)
 		{
-			BufferedReader reader = Files.newBufferedReader(dailyPriceCSV, StandardCharsets.UTF_8);
-			reader.readLine();
-			String line = "";
 			ArrayList<Double> close = new ArrayList<>();
-			while ((line = reader.readLine()) != null)
+			try (BufferedReader reader = Files.newBufferedReader(dailyPriceCSV, StandardCharsets.UTF_8))
 			{
-				String content[] = line.split(",");
-				close.add(Double.parseDouble(content[4]));
+				reader.readLine();
+				String line = "";
+				while ((line = reader.readLine()) != null)
+				{
+					String content[] = line.split(",");
+					close.add(Double.parseDouble(content[4]));
+				}
 			}
 
+			int count = Math.min(365, close.size());
 			double sum = 0;
-			for (int i = 0; i < Math.min(365, close.size()); i++)
+			for (int i = 0; i < count; i++)
 			{
 				sum += close.get(i);
 				// System.out.print(sum + ",");
@@ -164,8 +167,10 @@ public class Stock implements Comparable<Stock>
 					monthAverage = sum / 20.0;
 				}
 			}
-			year_Average = sum / close.size();
-			reader.close();
+			if (count > 0)
+			{
+				year_Average = sum / count;
+			}
 		}
 	}
 
