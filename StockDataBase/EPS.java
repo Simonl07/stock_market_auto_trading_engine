@@ -30,7 +30,7 @@ public class EPS
 
 	public EPS(ArrayList<Double> input)
 	{
-		if (input.contains(null))
+		if (input == null || input.size() < 8 || input.contains(null))
 		{
 			isValid = false;
 			return;
